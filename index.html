@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Intelligence & Analytics Flashcards</title>
+    <style>
+        :root {
+            --primary-bg: #eef2f5;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+            --accent-color: #0f3c59; /* Corporate Sapphire */
+            --tag-bg: #dbe4eb;
+            --tag-text: #1a5276;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            margin-bottom: 8px;
+            text-align: center;
+            font-size: 2.2rem;
+            letter-spacing: -0.5px;
+        }
+
+        .counter {
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            font-weight: 600;
+            color: #7f8c8d;
+        }
+
+        /* Flashcard Container and 3D Flip Mechanics */
+        .flashcard-container {
+            width: 100%;
+            max-width: 650px;
+            height: 380px;
+            perspective: 1500px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+            box-shadow: 0 10px 40px rgba(15, 60, 89, 0.1);
+            border-radius: 8px;
+        }
+
+        .flashcard.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            box-sizing: border-box;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            border-top: 5px solid var(--accent-color);
+            text-align: center;
+        }
+
+        .card-front {
+            font-size: 2.1rem;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            font-size: 1.15rem;
+            line-height: 1.6;
+            overflow-y: auto;
+            text-align: justify;
+        }
+
+        .tag {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: var(--tag-bg);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: var(--tag-text);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        /* Navigation Controls */
+        .controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        button {
+            padding: 12px 28px;
+            font-size: 1rem;
+            cursor: pointer;
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 4px;
+            background-color: var(--accent-color);
+            color: white;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #1a5276;
+            box-shadow: 0 4px 12px rgba(26, 82, 118, 0.3);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        button:disabled {
+            background-color: #bdc3c7;
+            box-shadow: none;
+            cursor: not-allowed;
+            border-color: #bdc3c7;
+        }
+
+        .hint {
+            margin-top: 15px;
+            font-size: 0.95rem;
+            color: #95a5a6;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Enterprise BI & Analytics Flashcards</h1>
+    <div class="counter" id="counter">Card 1 of 30</div>
+
+    <div class="flashcard-container" onclick="flipCard()">
+        <div class="flashcard" id="flashcard">
+            <div class="card-face card-front">
+                <span class="tag" id="tag-front">Category</span>
+                <div id="term">Term</div>
+            </div>
+            <div class="card-face card-back">
+                <span class="tag" id="tag-back">Definition</span>
+                <div id="definition">Definition goes here.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="prevBtn" onclick="prevCard()">&#8592; Previous</button>
+        <button id="nextBtn" onclick="nextCard()">Next &#8594;</button>
+    </div>
+    <div class="hint">Click the card to review the strategic definition.</div>
+
+    <script>
+        // The 30 BI & Analytics Concepts Dataset
+        const deck = [
+            { term: "OLAP (Online Analytical Processing)", definition: "A computing approach optimized for read-heavy workloads, rapidly answering multi-dimensional analytical queries by utilizing pre-aggregated data cubes.", category: "Data Architecture" },
+            { term: "OLTP (Online Transaction Processing)", definition: "Software systems managing transaction-oriented applications. They are heavily normalized to guarantee ACID properties, optimizing write-heavy operational workloads.", category: "Data Architecture" },
+            { term: "Star Schema", definition: "A denormalized database schema with a central fact table surrounded by dimensional tables. It trades storage redundancy for dramatically faster read/query performance.", category: "Data Modeling" },
+            { term: "Snowflake Schema", definition: "A dimensional model variant where dimension tables are further normalized into multiple sub-tables. It saves space but increases query complexity due to requisite joins.", category: "Data Modeling" },
+            { term: "Slowly Changing Dimensions (SCD)", definition: "Architectural techniques used to manage historical dimensional data when attributes change over time (e.g., maintaining records of a customer's previous addresses vs. overwriting).", category: "Data Modeling" },
+            { term: "Data Mart", definition: "A highly focused subset of an enterprise data warehouse engineered to serve the specific analytical and reporting requirements of a single business line or department.", category: "Data Architecture" },
+            { term: "Change Data Capture (CDC)", definition: "Software patterns used to track row-level data changes in a source database, enabling highly efficient, near real-time incremental loads into downstream BI systems.", category: "Data Engineering" },
+            { term: "Descriptive Analytics", definition: "The foundational tier of BI. It aggregates historical data to answer 'What happened?', relying on standard reporting and basic descriptive statistics.", category: "Analytical Tiers" },
+            { term: "Diagnostic Analytics", definition: "The investigative tier of BI. It isolates anomalies and explores historical correlations to answer 'Why did it happen?', heavily utilizing drill-down techniques.", category: "Analytical Tiers" },
+            { term: "Predictive Analytics", definition: "The application of statistical algorithms and ML to historical data to identify the probability of future outcomes, answering 'What is likely to happen?'.", category: "Analytical Tiers" },
+            { term: "Prescriptive Analytics", definition: "The apex of the analytical hierarchy. It utilizes optimization algorithms and simulations to advise on specific actions, answering 'What should we do?'.", category: "Analytical Tiers" },
+            { term: "Drill-Down & Roll-Up", definition: "Navigational operations in OLAP. Drilling down increases granularity (e.g., viewing Month instead of Quarter). Rolling up decreases granularity for higher-level summarization.", category: "Cube Operations" },
+            { term: "Slicing and Dicing", definition: "Multi-dimensional manipulation. Slicing filters a data cube on a single dimension (creating a sub-cube). Dicing filters across multiple dimensions simultaneously.", category: "Cube Operations" },
+            { term: "Key Performance Indicator (KPI)", definition: "A rigorously quantified measure utilized to evaluate the success of an organization in meeting defined strategic, operational, or financial objectives.", category: "Enterprise Metrics" },
+            { term: "Balanced Scorecard", definition: "A strategic management framework that evaluates organizational performance across four balanced perspectives: Financial, Customer, Internal Process, and Learning/Growth.", category: "Enterprise Metrics" },
+            { term: "Customer Acquisition Cost (CAC)", definition: "A unit economic metric calculating the total sales and marketing expenditure required to acquire a net-new purchasing customer over a given period.", category: "Enterprise Metrics" },
+            { term: "Customer Lifetime Value (LTV)", definition: "A prognostic financial metric estimating the total cumulative net profit a business expects to generate from a single customer account throughout the relationship.", category: "Enterprise Metrics" },
+            { term: "Net Promoter Score (NPS)", definition: "A standardized metric gauging customer loyalty. Calculated by categorizing survey respondents into Promoters, Passives, and Detractors, and subtracting Detractors from Promoters.", category: "Enterprise Metrics" },
+            { term: "Churn Rate", definition: "The mathematically defined rate at which customers halt their subscriptions, cancel contracts, or cease interactions with a business over a specific time horizon.", category: "Enterprise Metrics" },
+            { term: "Market Basket Analysis", definition: "A data mining technique utilizing association rules (Support, Confidence, Lift) to uncover patterns in co-occurring transactions (e.g., items frequently bought together).", category: "Advanced Modeling" },
+            { term: "RFM Analysis", definition: "A behavioral segmentation technique classifying customers based on Recency (last purchase), Frequency (how often), and Monetary value (total spend).", category: "Advanced Modeling" },
+            { term: "Cohort Analysis", definition: "An analytical technique isolating users into related groups (cohorts) sharing common characteristics within a time-span to track behavioral retention over time.", category: "Advanced Modeling" },
+            { term: "Propensity Modeling", definition: "The use of statistical scorecards and ML to calculate the exact probability that a given entity will perform a specific action (e.g., propensity to churn).", category: "Advanced Modeling" },
+            { term: "Data-Ink Ratio", definition: "Edward Tufte's visualization principle stating that the vast majority of ink on a graphic should represent actual data; non-data-ink (3D effects, heavy gridlines) must be erased.", category: "Visualization UX" },
+            { term: "Anscombe's Quartet", definition: "Four distinct datasets possessing nearly identical basic descriptive statistics, yet appearing entirely different when graphed—proving the absolute necessity of visualization.", category: "Visualization UX" },
+            { term: "Small Multiples (Trellis Chart)", definition: "A visualization strategy utilizing a series of similar, scaled graphs arranged in a grid, allowing for rapid comparison of multiple variables without overwhelming the viewer.", category: "Visualization UX" },
+            { term: "Operational vs. Strategic Dashboards", definition: "Strategic dashboards provide high-level, historical KPIs for executives. Operational dashboards provide highly granular, real-time data for front-line managers.", category: "Visualization UX" },
+            { term: "Data Governance", definition: "The enterprise framework of policies, procedures, and stewards that ensures the availability, usability, integrity, and security of data employed in BI systems.", category: "Enterprise Delivery" },
+            { term: "Semantic Layer", definition: "A business representation of corporate data mapping complex database tables to common business terms, allowing users to query data without writing SQL.", category: "Enterprise Delivery" },
+            { term: "Self-Service BI", definition: "An operational paradigm empowering non-technical business users to autonomously access, explore, and report on approved datasets without IT intervention.", category: "Enterprise Delivery" }
+        ];
+
+        let currentIndex = 0;
+        const flashcardElement = document.getElementById('flashcard');
+        const termElement = document.getElementById('term');
+        const defElement = document.getElementById('definition');
+        const tagFrontElement = document.getElementById('tag-front');
+        const counterElement = document.getElementById('counter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function loadCard(index) {
+            if (flashcardElement.classList.contains('is-flipped')) {
+                flashcardElement.classList.remove('is-flipped');
+                setTimeout(() => updateCardContent(index), 300);
+            } else {
+                updateCardContent(index);
+            }
+        }
+
+        function updateCardContent(index) {
+            const card = deck[index];
+            termElement.textContent = card.term;
+            defElement.textContent = card.definition;
+            tagFrontElement.textContent = card.category;
+            counterElement.textContent = `Card ${index + 1} of ${deck.length}`;
+            
+            prevBtn.disabled = index === 0;
+            nextBtn.disabled = index === deck.length - 1;
+        }
+
+        function flipCard() {
+            flashcardElement.classList.toggle('is-flipped');
+        }
+
+        function nextCard() {
+            if (currentIndex < deck.length - 1) {
+                currentIndex++;
+                loadCard(currentIndex);
+            }
+        }
+
+        function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                loadCard(currentIndex);
+            }
+        }
+
+        // Initialize first card
+        loadCard(currentIndex);
+    </script>
+</body>
+</html>
